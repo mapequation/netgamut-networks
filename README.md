@@ -73,6 +73,38 @@ Some of these files are derived from third-party data; each section below names
 the source as far as it is known.
 
 
+### `single-cell/`
+
+kNN networks of annotated single-cell atlases, for `netgamut.cells`. Unlike the
+files above, these can be rebuilt from public data: netgamut's
+`scripts/build_cells_networks.py` downloads each AnnData file and builds the
+network as Scanpy's `sc.pp.neighbors` does (exact kNN with `k = 15` in the
+published embedding, UMAP fuzzy-membership weights). They are stored because
+that takes a download of 0.5 to 3 GB per dataset and packages netgamut does
+not otherwise need. The files are byte for byte what the script writes, and
+it writes the same bytes again from the same input.
+
+Each dataset has three gzipped CSV files:
+
+| file | content |
+|---|---|
+| `links.csv.gz` | `source,target,weight`: undirected links, each once, weighted by UMAP's fuzzy union (Scanpy's `connectivities`) |
+| `links-directed.csv.gz` | `source,target,weight`: each cell's links to its own 14 neighbours, weighted by UMAP's memberships before the union |
+| `nodes.csv.gz` | `node,obs_name,...`: the cell's id in the AnnData file and its annotations, such as `cell_type` |
+
+| dataset | cells | links | source |
+|---|---:|---:|---|
+| `pbmc68k-reduced` | 700 | 7,950 | Scanpy's example file, from 10x Genomics' 68k PBMC data (CC BY 4.0) |
+| `tabula-sapiens-kidney` | 11,376 | 95,015 | Tabula Sapiens via the CELLxGENE Census 2025-01-30 release (CC BY 4.0) |
+| `tabula-sapiens-pancreas` | 14,140 | 119,353 | same |
+| `tabula-sapiens-bone-marrow` | 27,112 | 239,032 | same |
+| `tabula-sapiens-lung` | 65,847 | 586,215 | same |
+| `tabula-sapiens-blood` | 85,233 | 744,530 | same |
+
+The data belongs to its authors: cite The Tabula Sapiens Consortium, *Science*
+376, eabl4896 (2022), or Zheng et al., *Nat. Commun.* 8, 14049 (2017), as
+netgamut's `cells.info(name).citations` lists.
+
 ### `first-order/`
 
 | file | network | used by |
